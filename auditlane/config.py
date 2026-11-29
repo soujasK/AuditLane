@@ -19,12 +19,23 @@ except ImportError:
     pass
 
 
-
 def _bool_env(name: str, default: bool) -> bool:
+    """Parse a boolean environment variable without failing open on typos.
+
+    Only recognized true/false tokens override the default. An unrecognized
+    value is treated as unset, which preserves safety-sensitive defaults
+    such as keeping live telephony disabled.
+    """
     val = os.environ.get(name)
     if val is None:
         return default
-    return val.strip().lower() in {"1", "true", "yes", "on"}
+
+    normalized = val.strip().lower()
+    if normalized in {"1", "true", "yes", "on"}:
+        return True
+    if normalized in {"0", "false", "no", "off"}:
+        return False
+    return default
 
 
 @dataclass(frozen=True)
